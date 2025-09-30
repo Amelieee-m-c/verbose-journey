@@ -1,0 +1,52 @@
+seed: 1337
+
+data:
+  img_size: 384
+  label_cols: [
+    "TonguePale", "Ecchymosis", "FurThick", "FurYellow",
+    "Spot", "TipSideRed", "Crack", "Toothmark"
+  ]
+
+  col_tongue_mask: "tongue_mask_path"
+  col_coat_mask: "coat_mask_path"
+  col_body_mask: "body_mask_path"
+  derive_edge_band_px: 8
+  use_percent_edge: true
+  percent_edge: 0.05
+
+  augment:
+    hflip: true
+    rot_deg: 10
+    color_jitter: [0.1, 0.1, 0.1, 0.02]
+
+
+train:
+  batch_size: 32
+  epochs: 30
+  num_workers: 4
+  lr: 1.0e-3
+  weight_decay: 1.0e-4
+  bce_pos_weight: null
+  threshold: 0.5
+
+model:
+  backbone: "resnet50"   # 可改 "resnet50"
+  pretrained: true
+  global_dropout: 0.1
+
+  # ★ 每個「部位 head」負責的舌象
+  # 說明：
+  # - TonguePale：全舌顏色 → whole
+  # - Ecchymosis：可見於舌邊/面/根 → edge + body + root
+  # - FurThick/FurYellow：苔厚/黃苔，常見於舌中/根 → coat + center + root
+  # - Spot：常在舌尖/舌邊，偶見全舌 → edge + whole
+  # - TipSideRed：舌尖/兩側紅 → edge（含舌尖邊帶）
+  # - Crack：多在舌中、舌根 → center + root
+  # - Toothmark：齒痕 → edge
+  region_heads:
+    whole:      [TonguePale, Spot]          # 全局顏色、全局紅點背景
+    body:       [Ecchymosis]             # 舌面內的瘀點/瘀斑
+    edge:       [Toothmark, TipSideRed, Ecchymosis, Spot]  # 側邊/尖端相關
+    coat:       [FurThick, FurYellow, Spot]  # 舌苔屬性
+    center:     [Crack, FurThick, FurYellow]    # 舌中常見裂紋/苔厚/黃苔
+    root:       [Crack, Ecchymosis, FurThick, FurYellow]  # 後 1/3 的裂紋/苔厚/黃苔/瘀斑

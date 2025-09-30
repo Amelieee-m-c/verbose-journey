@@ -1,0 +1,9 @@
+label,TP,FP,FN,TN
+TonguePale,104,739,0,0
+Ecchymosis,78,734,2,29
+FurThick,823,20,0,0
+FurYellow,63,145,85,550
+Spot,407,436,0,0
+TipSideRed,357,477,2,7
+Crack,682,160,0,1
+Toothmark,493,350,0,0
